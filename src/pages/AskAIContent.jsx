@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react'
+import { callAI } from '../ai'
 
 function cleanMarkdown(text) {
   if (!text) return ''
@@ -44,28 +45,12 @@ export default function AskAIContent({ topic, category }) {
     setError('')
     setAnswer('')
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: 'You are a nature-centred tutor for ENV-AI-RON. The user just read content about "' + topic + '". Answer their follow-up question clearly in plain text without markdown symbols like asterisks or hash signs. Keep it educational and practical. Question: ' + q
-            }]
-          }]
-        })
+      const text = await callAI({
+        prompt: 'You are a nature-centred tutor for ENV-AI-RON. The user just read content about "' + topic + '". Answer their follow-up question clearly in plain text without markdown symbols like asterisks or hash signs. Keep it educational and practical. Question: ' + q
       })
-      const data = await res.json()
-      if (!res.ok) {
-        setError('API error: ' + (data.error?.message || res.statusText))
-        setLoading(false)
-        return
-      }
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No answer returned.'
       setAnswer(cleanMarkdown(text))
     } catch (err) {
-      setError('Failed to get answer. Check your connection.')
+      setError(err.message || 'Failed to get answer. Check your connection.')
     }
     setLoading(false)
   }
@@ -111,7 +96,7 @@ export default function AskAIContent({ topic, category }) {
       {error && <p style={{ color: 'red' }}>{error}</p>}
 
       {answer && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, whiteSpace: 'pre-line', borderLeft: '4px solid #1b5e3a', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
+        <div className="ai-box" style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <h4 style={{ margin: 0, color: '#1b5e3a' }}>AI Answer</h4>
             <button
@@ -122,26 +107,8 @@ export default function AskAIContent({ topic, category }) {
             </button>
           </div>
           <p style={{ margin: 0 }}>{answer}</p>
-
-          <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid #e0e7e3' }}>
-            <p style={{ fontSize: 13, color: '#666', marginBottom: 8 }}>Suggested next questions:</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {suggestions.map((s, i) => (
-                <button
-                  key={i}
-                  onClick={() => { setQuestion(s); ask(s) }}
-                  disabled={loading}
-                  style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid #1b5e3a', background: '#f0f7f4', color: '#1b5e3a', fontSize: 13, cursor: 'pointer' }}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       )}
     </div>
   )
 }
-
-

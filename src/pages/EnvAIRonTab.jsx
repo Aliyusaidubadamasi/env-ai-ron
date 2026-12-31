@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { treeData } from './TreesTab'
+import { callAI } from '../ai'
 
 function cleanMarkdown(text) {
   if (!text) return ''
@@ -60,30 +61,14 @@ export default function EnvAIRonTab() {
     setError('')
     setResult('')
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY
-      const parts = []
-      if (imageBase64) {
-        parts.push({ inline_data: { mime_type: imageMime, data: imageBase64 } })
-      }
-      parts.push({
-        text: 'You are the Nature-Centred AI engine of ENV-AI-RON. Analyze this urban landscape or region realistically based on the image, location, and context provided. Do not restrict yourself to a fixed list of trees. Recommend actual native or locally appropriate tree species, shrubs, green infrastructure, and urban design interventions that fit this exact climate, geography, and community. Structure your plain-text answer without asterisks or hash symbols into: 1. Ecological Diagnosis, 2. Recommended Green Layout and Infrastructure, 3. Realistic Local Tree and Plant Species (list 3 to 6 specific species suited to this exact place), 4. Expected Environmental, Social, and Health Benefits. Location: ' + (location || 'unspecified') + '. Extra context: ' + (context || 'none')
+      const text = await callAI({
+        imageBase64,
+        imageMime,
+        prompt: 'You are the Nature-Centred AI engine of ENV-AI-RON. Analyze this urban landscape or region realistically based on the image, location, and context provided. Do not restrict yourself to a fixed list of trees. Recommend actual native or locally appropriate tree species, shrubs, green infrastructure, and urban design interventions that fit this exact climate, geography, and community. Structure your plain-text answer without asterisks or hash symbols into: 1. Ecological Diagnosis, 2. Recommended Green Layout and Infrastructure, 3. Realistic Local Tree and Plant Species (list 3 to 6 specific species suited to this exact place), 4. Expected Environmental, Social, and Health Benefits. Location: ' + (location || 'unspecified') + '. Extra context: ' + (context || 'none')
       })
-
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({ contents: [{ parts }] })
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setError('API error: ' + (data.error?.message || res.statusText))
-        setLoading(false)
-        return
-      }
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No analysis returned.'
       setResult(cleanMarkdown(text))
     } catch (err) {
-      setError('Failed to analyze. Check your connection and API key.')
+      setError(err.message || 'Failed to analyze. Check your connection and API key.')
     }
     setLoading(false)
   }
@@ -95,28 +80,12 @@ export default function EnvAIRonTab() {
     setFollowError('')
     setFollowAnswer('')
     try {
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY
-      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: 'You are a Nature-Centred AI advisor for ENV-AI-RON. The user just received this urban green analysis: ' + result + '. Answer their follow-up question in clear plain text without asterisks or hash symbols. Question: ' + q
-            }]
-          }]
-        })
+      const text = await callAI({
+        prompt: 'You are a Nature-Centred AI advisor for ENV-AI-RON. The user just received this urban green analysis: ' + result + '. Answer their follow-up question in clear plain text without asterisks or hash symbols. Question: ' + q
       })
-      const data = await res.json()
-      if (!res.ok) {
-        setFollowError('API error: ' + (data.error?.message || res.statusText))
-        setFollowLoading(false)
-        return
-      }
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No answer returned.'
       setFollowAnswer(cleanMarkdown(text))
     } catch (err) {
-      setFollowError('Failed to get answer. Check your connection.')
+      setFollowError(err.message || 'Failed to get answer. Check your connection.')
     }
     setFollowLoading(false)
   }
@@ -139,37 +108,21 @@ export default function EnvAIRonTab() {
     'How much water and maintenance will they need?'
   ]
 
-  const spinnerStyle = {
-    display: 'inline-block',
-    width: 14,
-    height: 14,
-    border: '2px solid rgba(255,255,255,0.4)',
-    borderTop: '2px solid #ffffff',
-    borderRadius: '50%',
-    animation: 'spin 0.8s linear infinite',
-    marginRight: 8,
-    verticalAlign: 'middle'
-  }
-
   return (
     <div style={{ textAlign: 'left', maxWidth: 860, margin: '0 auto' }}>
       <style>{`
-        @keyframes spin {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
         .dropzone:hover {
           border-color: #1b5e3a !important;
           background: #f0f7f4 !important;
         }
       `}</style>
 
-      <h1 style={{ marginTop: 0, color: '#1b5e3a', textAlign: 'center' }}>ENV-AI-RON</h1>
-      <p style={{ color: '#444', marginBottom: 24, textAlign: 'center' }}>
+      <h1 className="page-title">ENV-AI-RON</h1>
+      <p className="page-subtitle">
         Upload an urban landscape image and let Nature-Centred AI plan realistic green interventions for maximum ecological impact.
       </p>
 
-      <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 16, padding: 24, marginBottom: 24, boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+      <div style={{ background: 'white', border: '1px solid #d6e6dc', borderRadius: 16, padding: 24, marginBottom: 24, boxShadow: '0 4px 14px rgba(13, 59, 34, 0.05)' }}>
         <h3 style={{ marginTop: 0, color: '#1b5e3a' }}>1. Upload Urban Image</h3>
         <div
           className="dropzone"
@@ -219,14 +172,14 @@ export default function EnvAIRonTab() {
           disabled={loading}
           style={{ padding: '12px 24px', borderRadius: 8, border: 'none', background: '#1b5e3a', color: 'white', fontWeight: 700, fontSize: 16, cursor: 'pointer' }}
         >
-          {loading ? <><span style={spinnerStyle} />Analyzing...</> : 'Start Analysis'}
+          {loading ? <><span className='spinner' />Analyzing...</> : 'Start Analysis'}
         </button>
       </div>
 
       {error && <p style={{ color: 'red', textAlign: 'center', marginBottom: 16 }}>{error}</p>}
 
       {result && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 16, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
+        <div className="ai-box" style={{ background: 'white', border: '1px solid #d6e6dc', borderRadius: 16, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ margin: 0, color: '#1b5e3a' }}>Nature-Centred AI Analysis</h3>
             <button
@@ -264,7 +217,7 @@ export default function EnvAIRonTab() {
       )}
 
       {result && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 16, padding: 24, textAlign: 'left' }}>
+        <div style={{ background: 'white', border: '1px solid #d6e6dc', borderRadius: 16, padding: 24, textAlign: 'left' }}>
           <h3 style={{ marginTop: 0, color: '#1b5e3a' }}>Ask the AI about the suggested trees</h3>
           <p style={{ color: '#555', fontSize: 14, marginBottom: 16 }}>
             Curious about planting, maintenance, or benefits of the recommended species? Ask below.
@@ -284,7 +237,7 @@ export default function EnvAIRonTab() {
               disabled={followLoading}
               style={{ padding: '10px 16px', borderRadius: 8, border: 'none', background: '#1b5e3a', color: 'white', fontWeight: 600, cursor: 'pointer' }}
             >
-              {followLoading ? <><span style={spinnerStyle} />Thinking</> : 'Ask AI'}
+              {followLoading ? <><span className='spinner' />Thinking</> : 'Ask AI'}
             </button>
           </div>
 
@@ -304,7 +257,7 @@ export default function EnvAIRonTab() {
           {followError && <p style={{ color: 'red' }}>{followError}</p>}
 
           {followAnswer && (
-            <div style={{ background: '#f7faf8', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, whiteSpace: 'pre-line', lineHeight: 1.8, color: '#222', fontSize: 16 }}>
+            <div className="ai-box" style={{ background: '#f7faf8', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, whiteSpace: 'pre-line', lineHeight: 1.8, color: '#222', fontSize: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <h4 style={{ margin: 0, color: '#1b5e3a' }}>AI Answer</h4>
                 <button
