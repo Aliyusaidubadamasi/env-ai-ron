@@ -16,12 +16,12 @@ export default function DashboardLayout() {
     padding: '8px 14px',
     borderRadius: 999,
     textDecoration: 'none',
-    color: isActive ? '#ffffff' : '#405348',
     background: isActive ? '#1b5e3a' : 'transparent',
     fontWeight: isActive ? 700 : 500,
     fontSize: 14,
     transition: 'all 0.15s ease',
-    whiteSpace: 'nowrap'
+    whiteSpace: 'nowrap',
+    display: 'inline-block'
   })
 
   const mobileTabStyle = ({ isActive }) => ({
@@ -51,7 +51,8 @@ export default function DashboardLayout() {
           .mobile-menu-btn { display: flex !important; }
         }
         .mobile-menu-btn { display: none; }
-        .nav-pill:hover { background: #edf6f1; color: #1b5e3a !important; }
+        .nav-pill:hover { background: #edf6f1 !important; }
+        .nav-pill:hover span { color: #1b5e3a !important; }
       `}</style>
 
       <header style={{
@@ -100,7 +101,11 @@ export default function DashboardLayout() {
           <nav className="desktop-nav" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             {tabs.map((t) => (
               <NavLink key={t.to} to={t.to} className="nav-pill" style={tabStyle}>
-                {t.label}
+                {({ isActive }) => (
+                  <span style={{ color: isActive ? '#ffffff' : '#405348', fontWeight: isActive ? 700 : 500, fontSize: 14 }}>
+                    {t.label}
+                  </span>
+                )}
               </NavLink>
             ))}
 
