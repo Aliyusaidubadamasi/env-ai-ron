@@ -2,13 +2,13 @@
 
 const cardStyle = {
   background: 'white',
-  border: '1px solid #e0e7e3',
-  borderRadius: 14,
-  padding: 22,
+  border: '1px solid #d6e6dc',
+  borderRadius: 16,
+  padding: 24,
   textDecoration: 'none',
   color: 'inherit',
   display: 'block',
-  boxShadow: '0 4px 14px rgba(0,0,0,0.04)',
+  boxShadow: '0 4px 14px rgba(13, 59, 34, 0.05)',
   transition: 'transform 0.15s ease, box-shadow 0.15s ease'
 }
 
@@ -21,7 +21,7 @@ const steps = [
   {
     num: '2',
     title: 'Explore Tree Species',
-    desc: 'Search trees suited to your region, learn their environmental benefits, and see care tips.'
+    desc: 'Search trees suited to your region, learn their environmental and health benefits, and see care tips.'
   },
   {
     num: '3',
@@ -67,7 +67,6 @@ export default function HomeTab() {
           font-size: 13px;
           letter-spacing: 0.8px;
           margin-bottom: 14px;
-          backdrop-filter: blur(6px);
           color: #ffffff;
         }
         @keyframes float {
@@ -90,9 +89,11 @@ export default function HomeTab() {
         <div className="hero-bubble hero-bubble-1" />
         <div className="hero-bubble hero-bubble-2" />
 
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 620 }}>
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: 640 }}>
           <div className="hero-badge">NATURE-CENTRED URBAN INTELLIGENCE</div>
-          <h1 style={{ margin: 0, fontSize: 34, letterSpacing: 0.5, color: '#ffffff' }}>Welcome to ENV-AI-RON</h1>
+          <h1 style={{ margin: 0, fontSize: 34, letterSpacing: 0.5, color: '#ffffff' }}>
+            Welcome to ENV-AI-RON
+          </h1>
           <p style={{ marginTop: 14, fontSize: 16, lineHeight: 1.6, color: '#e3f2e9' }}>
             ENV-AI-RON helps planners, communities, and learners align green landscapes in cities so they support real ecological function, not just aesthetics.
           </p>
@@ -110,8 +111,8 @@ export default function HomeTab() {
         {steps.map((s) => (
           <div key={s.num} style={{
             background: 'white',
-            border: '1px solid #e0e7e3',
-            borderRadius: 14,
+            border: '1px solid #d6e6dc',
+            borderRadius: 16,
             padding: 20,
             boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
           }}>
@@ -140,7 +141,8 @@ export default function HomeTab() {
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-        gap: 16
+        gap: 16,
+        marginBottom: 48
       }}>
         {quickLinks.map((q) => (
           <Link key={q.to} to={q.to} className="home-card" style={cardStyle}>
@@ -149,6 +151,76 @@ export default function HomeTab() {
             <span style={{ color: '#1b5e3a', fontWeight: 700, fontSize: 14 }}>Open →</span>
           </Link>
         ))}
+      </div>
+
+      {/* About & Impact Section */}
+      <div style={{
+        background: 'white',
+        border: '1px solid #d6e6dc',
+        borderRadius: 20,
+        padding: 36,
+        boxShadow: '0 10px 30px rgba(13, 59, 34, 0.06)'
+      }}>
+        <div className="section-pill" style={{ marginBottom: 10 }}>ABOUT & IMPACT</div>
+        <h2 style={{ marginTop: 0, color: '#1b5e3a', fontSize: 26 }}>Why ENV-AI-RON Matters</h2>
+
+        <p style={{ color: '#333', lineHeight: 1.7, fontSize: 15 }}>
+          Rapid urbanization across Africa and the world creates <strong>urban heat islands</strong>, fragmented habitats, and "green deserts" where ornamental landscaping replaces real ecological function. Many cities look green on the surface, but lack native biodiversity, pollinator corridors, and measurable cooling. At the same time, planners, students, and communities often lack accessible tools to design nature-positive urban spaces.
+        </p>
+
+        <p style={{ color: '#333', lineHeight: 1.7, fontSize: 15 }}>
+          <strong>ENV-AI-RON</strong> answers this with Nature-Centred Artificial Intelligence: combining visual urban analysis, local tree intelligence, climate education, and sustainable agribusiness guidance into one accessible platform. Instead of prioritizing mere aesthetics, ENV-AI-RON recommends species and layouts that maximize ecological, social, and health outcomes.
+        </p>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gap: 16,
+          marginTop: 28,
+          marginBottom: 28
+        }}>
+          <div style={{ background: '#f4f8f5', borderRadius: 14, padding: 20, border: '1px solid #d6e6dc' }}>
+            <h4 style={{ marginTop: 0, color: '#1b5e3a' }}>Partner Alignment</h4>
+            <p style={{ margin: 0, fontSize: 14, color: '#4c5f55', lineHeight: 1.6 }}>
+              Built through the <strong>Aspire Institute</strong> leadership program, guided by <strong>NatureCentered.AI</strong> principles (do no harm, be regenerative, be egalitarian), and grounded in ecological research from <strong>ATREE USA</strong>.
+            </p>
+          </div>
+
+          <div style={{ background: '#f4f8f5', borderRadius: 14, padding: 20, border: '1px solid #d6e6dc' }}>
+            <h4 style={{ marginTop: 0, color: '#1b5e3a' }}>UN Sustainable Development Goals</h4>
+            <p style={{ margin: 0, fontSize: 14, color: '#4c5f55', lineHeight: 1.6 }}>
+              Aligned with <strong>SDG 11</strong> (Sustainable Cities and Communities), <strong>SDG 13</strong> (Climate Action), and <strong>SDG 15</strong> (Life on Land).
+            </p>
+          </div>
+        </div>
+
+        {/* Case study */}
+        <div style={{
+          background: 'linear-gradient(135deg, #eef7f1 0%, #e1f0e6 100%)',
+          borderRadius: 16,
+          padding: 24,
+          border: '1px solid #cbe0d2'
+        }}>
+          <h3 style={{ marginTop: 0, color: '#1b5e3a' }}>Sample Urban Case Study: Abuja, Nigeria</h3>
+          <p style={{ color: '#333', lineHeight: 1.7, fontSize: 15, marginBottom: 12 }}>
+            An urban neighborhood in Abuja with high heat exposure, sparse tree canopy, and poor stormwater drainage was analyzed using ENV-AI-RON. The platform recommended a mixed native planting layout — combining <strong>Neem</strong> and <strong>Moringa</strong> for shade and nutrition, <strong>Acacia</strong> for soil improvement, and rain gardens for water retention — alongside permeable walkways and pollinator corridors.
+          </p>
+          <p style={{ color: '#333', lineHeight: 1.7, fontSize: 15, marginBottom: 16 }}>
+            Expected outcomes include lower peak surface temperatures, improved local air quality, reduced flood risk, and new community agroforestry opportunities.
+          </p>
+          <Link to="/dashboard/envairon" style={{
+            display: 'inline-block',
+            padding: '10px 18px',
+            borderRadius: 10,
+            background: '#1b5e3a',
+            color: 'white',
+            fontWeight: 700,
+            fontSize: 14,
+            textDecoration: 'none'
+          }}>
+            Try an Urban Analysis →
+          </Link>
+        </div>
       </div>
     </div>
   )
