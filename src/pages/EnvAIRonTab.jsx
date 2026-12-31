@@ -90,6 +90,9 @@ export default function EnvAIRonTab() {
     setFollowLoading(false)
   }
 
+  function copyResult() { navigator.clipboard.writeText(result) }
+  function downloadResult() { const blob = new Blob([result], { type: 'text/plain' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'env-ai-ron-analysis.txt'; a.click() }
+
   function resetAnalysis() {
     setResult('')
     setError('')
@@ -182,8 +185,9 @@ export default function EnvAIRonTab() {
         <div className="ai-box" style={{ background: 'white', border: '1px solid #d6e6dc', borderRadius: 16, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ margin: 0, color: '#1b5e3a' }}>Nature-Centred AI Analysis</h3>
-            <button
-              onClick={resetAnalysis}
+            <button onClick={copyResult} style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #1b5e3a', background: 'white', color: '#1b5e3a', fontWeight: 600, cursor: 'pointer', fontSize: 13, marginRight: 6 }}>Copy</button>
+            <button onClick={downloadResult} style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #1b5e3a', background: 'white', color: '#1b5e3a', fontWeight: 600, cursor: 'pointer', fontSize: 13, marginRight: 6 }}>Download .txt</button>
+            <button onClick={resetAnalysis}
               style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #1b5e3a', background: 'white', color: '#1b5e3a', fontWeight: 600, cursor: 'pointer', fontSize: 13 }}
             >
               Back / Clear
@@ -275,3 +279,5 @@ export default function EnvAIRonTab() {
     </div>
   )
 }
+
+

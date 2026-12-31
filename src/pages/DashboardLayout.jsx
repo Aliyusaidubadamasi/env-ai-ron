@@ -1,9 +1,11 @@
 ﻿import { useEffect, useState } from 'react'
+import { initTheme, setTheme } from '../theme'
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../supabase'
 
 export default function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setThemeState] = useState(initTheme())
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState({ name: '', avatar_url: '' })
   const navigate = useNavigate()
@@ -78,6 +80,8 @@ export default function DashboardLayout() {
     { to: '/dashboard/envairon', label: 'ENV-AI-RON' }
   ]
 
+  function toggleTheme() { const next = theme === 'dark' ? 'light' : 'dark'; setTheme(next); setThemeState(next) }
+
   return (
     <div style={{ minHeight: '100vh' }}>
       <style>{`
@@ -134,6 +138,7 @@ export default function DashboardLayout() {
               </Link>
             )}
 
+            <button onClick={toggleTheme} style={{ padding: '7px 12px', borderRadius: 999, border: '1px solid #cddcd4', background: 'white', color: '#1b5e3a', fontWeight: 600, fontSize: 13, cursor: 'pointer', marginRight: 6 }}>{theme === 'dark' ? 'Light' : 'Dark'}</button>
             <button onClick={handleLogout} style={{ padding: '7px 12px', borderRadius: 999, border: '1px solid #cddcd4', background: 'white', color: '#1b5e3a', fontWeight: 600, fontSize: 13, cursor: 'pointer' }}>
               Logout
             </button>
@@ -172,3 +177,7 @@ export default function DashboardLayout() {
     </div>
   )
 }
+
+
+
+
