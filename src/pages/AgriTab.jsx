@@ -256,8 +256,8 @@ export default function AgriTab() {
 
   return (
     <div style={{ textAlign: 'left' }}>
-      <h1 style={{ marginTop: 0, color: '#1b5e3a', textAlign: 'center' }}>Agribusiness</h1>
-      <p style={{ color: '#444', marginBottom: 24, textAlign: 'center' }}>Explore sustainable agricultural businesses that support nature and livelihoods.</p>
+      <h1 className="page-title">Agribusiness</h1>
+      <p className="page-subtitle">Explore sustainable agricultural businesses that support nature and livelihoods.</p>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, maxWidth: 600, margin: '0 auto 16px auto' }}>
         <input
@@ -282,14 +282,14 @@ export default function AgriTab() {
           disabled={loading}
           style={{ padding: '10px 16px', borderRadius: 8, border: 'none', background: '#1b5e3a', color: 'white', fontWeight: 600, cursor: 'pointer' }}
         >
-          {loading ? 'Thinking...' : 'Ask AI'}
+          {loading ? <><span className='spinner' />Thinking...</> : 'Ask AI'}
         </button>
       </div>
 
       {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
 
       {aiAnswer && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
+        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', borderLeft: '4px solid #1b5e3a', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <h3 style={{ margin: 0, color: '#1b5e3a' }}>AI Agribusiness Answer</h3>
             <button
@@ -305,7 +305,7 @@ export default function AgriTab() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
         {filtered.map((a) => (
-          <Link key={a.id} to={'/dashboard/agri/' + a.id} style={cardStyle}>
+          <Link key={a.id} to={'/dashboard/agri/' + a.id} className="card-lift" style={cardStyle}>
             <h3 style={{ marginTop: 0, color: '#1b5e3a' }}>{a.name}</h3>
             <p style={{ color: '#555', lineHeight: 1.5 }}>{a.intro}</p>
             <p style={{ color: '#777', fontSize: 13 }}><strong>Investment:</strong> {a.investment} • <strong>Difficulty:</strong> {a.difficulty}</p>
@@ -320,3 +320,7 @@ export default function AgriTab() {
     </div>
   )
 }
+
+
+
+

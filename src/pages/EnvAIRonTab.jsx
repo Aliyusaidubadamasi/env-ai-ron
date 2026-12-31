@@ -22,14 +22,14 @@ export default function EnvAIRonTab() {
   const [result, setResult] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [dragActive, setDragActive] = useState(false)
 
   const [followQuestion, setFollowQuestion] = useState('')
   const [followAnswer, setFollowAnswer] = useState('')
   const [followLoading, setFollowLoading] = useState(false)
   const [followError, setFollowError] = useState('')
 
-  function handleImageChange(e) {
-    const file = e.target.files?.[0]
+  function processFile(file) {
     if (!file) return
     setImageMime(file.type)
     const reader = new FileReader()
@@ -39,6 +39,16 @@ export default function EnvAIRonTab() {
       setImageBase64(base64)
     }
     reader.readAsDataURL(file)
+  }
+
+  function handleImageChange(e) {
+    processFile(e.target.files?.[0])
+  }
+
+  function handleDrop(e) {
+    e.preventDefault()
+    setDragActive(false)
+    processFile(e.dataTransfer.files?.[0])
   }
 
   async function analyzeArea() {
@@ -129,16 +139,58 @@ export default function EnvAIRonTab() {
     'How much water and maintenance will they need?'
   ]
 
+  const spinnerStyle = {
+    display: 'inline-block',
+    width: 14,
+    height: 14,
+    border: '2px solid rgba(255,255,255,0.4)',
+    borderTop: '2px solid #ffffff',
+    borderRadius: '50%',
+    animation: 'spin 0.8s linear infinite',
+    marginRight: 8,
+    verticalAlign: 'middle'
+  }
+
   return (
     <div style={{ textAlign: 'left', maxWidth: 860, margin: '0 auto' }}>
+      <style>{`
+        @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        .dropzone:hover {
+          border-color: #1b5e3a !important;
+          background: #f0f7f4 !important;
+        }
+      `}</style>
+
       <h1 style={{ marginTop: 0, color: '#1b5e3a', textAlign: 'center' }}>ENV-AI-RON</h1>
       <p style={{ color: '#444', marginBottom: 24, textAlign: 'center' }}>
         Upload an urban landscape image and let Nature-Centred AI plan realistic green interventions for maximum ecological impact.
       </p>
 
-      <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, marginBottom: 24, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+      <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 16, padding: 24, marginBottom: 24, boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
         <h3 style={{ marginTop: 0, color: '#1b5e3a' }}>1. Upload Urban Image</h3>
-        <input type='file' accept='image/*' onChange={handleImageChange} style={{ marginBottom: 16 }} />
+        <div
+          className="dropzone"
+          onDragOver={(e) => { e.preventDefault(); setDragActive(true) }}
+          onDragLeave={() => setDragActive(false)}
+          onDrop={handleDrop}
+          style={{
+            border: dragActive ? '2px dashed #1b5e3a' : '2px dashed #cbd8d0',
+            background: dragActive ? '#e8f5ee' : '#f9fcfa',
+            borderRadius: 12,
+            padding: 28,
+            textAlign: 'center',
+            marginBottom: 16,
+            transition: 'all 0.15s ease'
+          }}
+        >
+          <p style={{ margin: '0 0 10px 0', color: '#444', fontSize: 15 }}>
+            Drag and drop an image here, or click to select a file
+          </p>
+          <input type='file' accept='image/*' onChange={handleImageChange} style={{ fontSize: 14 }} />
+        </div>
 
         {imagePreview && (
           <div style={{ marginBottom: 16 }}>
@@ -167,14 +219,14 @@ export default function EnvAIRonTab() {
           disabled={loading}
           style={{ padding: '12px 24px', borderRadius: 8, border: 'none', background: '#1b5e3a', color: 'white', fontWeight: 700, fontSize: 16, cursor: 'pointer' }}
         >
-          {loading ? 'Analyzing landscape...' : 'Start Analysis'}
+          {loading ? <><span style={spinnerStyle} />Analyzing...</> : 'Start Analysis'}
         </button>
       </div>
 
       {error && <p style={{ color: 'red', textAlign: 'center', marginBottom: 16 }}>{error}</p>}
 
       {result && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
+        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 16, padding: 24, marginBottom: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ margin: 0, color: '#1b5e3a' }}>Nature-Centred AI Analysis</h3>
             <button
@@ -194,16 +246,7 @@ export default function EnvAIRonTab() {
                   <Link
                     key={t.id}
                     to={'/dashboard/trees/' + t.id}
-                    style={{
-                      padding: '8px 14px',
-                      background: '#f0f7f4',
-                      border: '1px solid #1b5e3a',
-                      borderRadius: 999,
-                      color: '#1b5e3a',
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                      fontSize: 14
-                    }}
+                    style={{ padding: '8px 14px', background: '#f0f7f4', border: '1px solid #1b5e3a', borderRadius: 999, color: '#1b5e3a', fontWeight: 600, textDecoration: 'none', fontSize: 14 }}
                   >
                     {t.name}
                   </Link>
@@ -221,7 +264,7 @@ export default function EnvAIRonTab() {
       )}
 
       {result && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, textAlign: 'left' }}>
+        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 16, padding: 24, textAlign: 'left' }}>
           <h3 style={{ marginTop: 0, color: '#1b5e3a' }}>Ask the AI about the suggested trees</h3>
           <p style={{ color: '#555', fontSize: 14, marginBottom: 16 }}>
             Curious about planting, maintenance, or benefits of the recommended species? Ask below.
@@ -241,7 +284,7 @@ export default function EnvAIRonTab() {
               disabled={followLoading}
               style={{ padding: '10px 16px', borderRadius: 8, border: 'none', background: '#1b5e3a', color: 'white', fontWeight: 600, cursor: 'pointer' }}
             >
-              {followLoading ? 'Thinking...' : 'Ask AI'}
+              {followLoading ? <><span style={spinnerStyle} />Thinking</> : 'Ask AI'}
             </button>
           </div>
 

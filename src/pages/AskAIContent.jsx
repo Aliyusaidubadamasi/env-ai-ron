@@ -91,7 +91,7 @@ export default function AskAIContent({ topic, category }) {
           disabled={loading}
           style={{ padding: '10px 16px', borderRadius: 8, border: 'none', background: '#1b5e3a', color: 'white', fontWeight: 600, cursor: 'pointer' }}
         >
-          {loading ? 'Thinking...' : 'Ask AI'}
+          {loading ? <><span className='spinner' />Thinking...</> : 'Ask AI'}
         </button>
       </div>
 
@@ -111,7 +111,7 @@ export default function AskAIContent({ topic, category }) {
       {error && <p style={{ color: 'red' }}>{error}</p>}
 
       {answer && (
-        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, whiteSpace: 'pre-line', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
+        <div style={{ background: 'white', border: '1px solid #e0e7e3', borderRadius: 12, padding: 24, whiteSpace: 'pre-line', borderLeft: '4px solid #1b5e3a', lineHeight: 1.8, textAlign: 'left', color: '#222', fontSize: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <h4 style={{ margin: 0, color: '#1b5e3a' }}>AI Answer</h4>
             <button
@@ -143,3 +143,5 @@ export default function AskAIContent({ topic, category }) {
     </div>
   )
 }
+
+

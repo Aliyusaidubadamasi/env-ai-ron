@@ -9,6 +9,7 @@ import TreeDetail from './pages/TreeDetail'
 import AgriTab from './pages/AgriTab'
 import AgriDetail from './pages/AgriDetail'
 import EnvAIRonTab from './pages/EnvAIRonTab'
+import ProfileTab from './pages/ProfileTab'
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="agri" element={<AgriTab />} />
           <Route path="agri/:id" element={<AgriDetail />} />
           <Route path="envairon" element={<EnvAIRonTab />} />
+          <Route path="profile" element={<ProfileTab />} />
         </Route>
         <Route path="/" element={<Navigate to="/login" replace />} />
       </Routes>
