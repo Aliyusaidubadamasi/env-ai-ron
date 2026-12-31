@@ -10,26 +10,29 @@ import AgriTab from './pages/AgriTab'
 import AgriDetail from './pages/AgriDetail'
 import EnvAIRonTab from './pages/EnvAIRonTab'
 import ProfileTab from './pages/ProfileTab'
+import ErrorBoundary from './pages/ErrorBoundary'
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<Navigate to="home" replace />} />
-          <Route path="home" element={<HomeTab />} />
-          <Route path="climate" element={<ClimateTab />} />
-          <Route path="climate/:id" element={<ClimateDetail />} />
-          <Route path="trees" element={<TreesTab />} />
-          <Route path="trees/:id" element={<TreeDetail />} />
-          <Route path="agri" element={<AgriTab />} />
-          <Route path="agri/:id" element={<AgriDetail />} />
-          <Route path="envairon" element={<EnvAIRonTab />} />
-          <Route path="profile" element={<ProfileTab />} />
-        </Route>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<Navigate to="home" replace />} />
+            <Route path="home" element={<HomeTab />} />
+            <Route path="climate" element={<ClimateTab />} />
+            <Route path="climate/:id" element={<ClimateDetail />} />
+            <Route path="trees" element={<TreesTab />} />
+            <Route path="trees/:id" element={<TreeDetail />} />
+            <Route path="agri" element={<AgriTab />} />
+            <Route path="agri/:id" element={<AgriDetail />} />
+            <Route path="envairon" element={<EnvAIRonTab />} />
+            <Route path="profile" element={<ProfileTab />} />
+          </Route>
+          <Route path="/" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }

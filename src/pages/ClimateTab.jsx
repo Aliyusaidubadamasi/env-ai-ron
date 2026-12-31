@@ -231,6 +231,7 @@ export default function ClimateTab() {
           placeholder='Filter modules by title or description...'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setSearch('') }}
           style={{ flex: 1, padding: '10px 12px', borderRadius: 8, border: '1px solid #ccc', fontSize: 15 }}
         />
       </div>
@@ -287,6 +288,7 @@ export default function ClimateTab() {
     </div>
   )
 }
+
 
 
 

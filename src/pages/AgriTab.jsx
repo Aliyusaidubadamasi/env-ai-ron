@@ -251,6 +251,7 @@ export default function AgriTab() {
           placeholder='Search agribusiness types...'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setSearch('') }}
           style={{ flex: 1, padding: '11px 14px', borderRadius: 10, border: '1px solid #cbd8d0', fontSize: 15 }}
         />
       </div>
@@ -307,3 +308,4 @@ export default function AgriTab() {
     </div>
   )
 }
+

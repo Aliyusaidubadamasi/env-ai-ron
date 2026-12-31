@@ -1,0 +1,16 @@
+﻿{
+  "name": "ENV-AI-RON",
+  "short_name": "ENV-AI-RON",
+  "description": "Nature-Centred AI for greener cities",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f8f5",
+  "theme_color": "#1b5e3a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

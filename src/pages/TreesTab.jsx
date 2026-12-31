@@ -97,6 +97,7 @@ export default function TreesTab() {
           placeholder='Search trees or ask AI about any tree...'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setSearch('') }}
           style={{ flex: 1, padding: '11px 14px', borderRadius: 10, border: '1px solid #cbd8d0', fontSize: 15 }}
         />
         <button
@@ -174,3 +175,4 @@ export default function TreesTab() {
     </div>
   )
 }
+
