@@ -74,3 +74,5 @@ body {
 @media (max-width: 768px) { .grid-3 { grid-template-columns: 1fr !important; } }
 
 .nav-pill.active, .nav-pill[aria-current='page'] { color: #ffffff !important; }
+
+.nav-pill[aria-current='page'] { color: #ffffff !important; }
