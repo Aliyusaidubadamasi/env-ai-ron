@@ -1,47 +1,35 @@
-﻿const USERS_KEY = 'envairon_users'
-const SESSION_KEY = 'envairon_session'
+﻿import { supabase } from './supabase'
 
-export function getUsers() {
-  try {
-    return JSON.parse(localStorage.getItem(USERS_KEY) || '[]')
-  } catch {
-    return []
-  }
-}
+export async function registerUser({ name, email, password }) {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password
+  })
+  if (error) return { ok: false, error: error.message }
 
-export function registerUser({ name, email, password }) {
-  const users = getUsers()
-  const exists = users.some((u) => u.email.toLowerCase() === email.toLowerCase())
-  if (exists) {
-    return { ok: false, error: 'An account with this email already exists.' }
+  if (data.user) {
+    await supabase.from('profiles').upsert({
+      id: data.user.id,
+      name: name.trim()
+    })
   }
-  const newUser = { name: name.trim(), email: email.trim(), password }
-  users.push(newUser)
-  localStorage.setItem(USERS_KEY, JSON.stringify(users))
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: newUser.name, email: newUser.email }))
   return { ok: true }
 }
 
-export function loginUser({ email, password }) {
-  const users = getUsers()
-  const found = users.find(
-    (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password
-  )
-  if (!found) {
-    return { ok: false, error: 'Invalid email or password. Please check or register first.' }
-  }
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ name: found.name, email: found.email }))
+export async function loginUser({ email, password }) {
+  const { error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password
+  })
+  if (error) return { ok: false, error: error.message }
   return { ok: true }
 }
 
-export function getSession() {
-  try {
-    return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')
-  } catch {
-    return null
-  }
+export async function logoutUser() {
+  await supabase.auth.signOut()
 }
 
-export function logoutUser() {
-  localStorage.removeItem(SESSION_KEY)
+export async function getSession() {
+  const { data } = await supabase.auth.getSession()
+  return data.session
 }

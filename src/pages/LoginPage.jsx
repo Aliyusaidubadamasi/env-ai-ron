@@ -8,38 +8,44 @@ export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     setError('')
+    setLoading(true)
 
     if (mode === 'register') {
       if (!name.trim()) {
         setError('Please enter your name.')
+        setLoading(false)
         return
       }
-      const res = registerUser({ name, email, password })
+      const res = await registerUser({ name, email, password })
       if (!res.ok) {
         setError(res.error)
+        setLoading(false)
         return
       }
       navigate('/dashboard')
     } else {
-      const res = loginUser({ email, password })
+      const res = await loginUser({ email, password })
       if (!res.ok) {
         setError(res.error)
+        setLoading(false)
         return
       }
       navigate('/dashboard')
     }
+    setLoading(false)
   }
 
   return (
     <div style={{
       minHeight: '100vh',
       display: 'flex',
-      fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif",
+      fontFamily: "'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif",
       background: '#f4f8f5',
       overflow: 'hidden'
     }}>
@@ -48,9 +54,7 @@ export default function LoginPage() {
           .login-left { display: none !important; }
           .login-right { width: 100% !important; padding: 24px !important; }
         }
-        .login-btn {
-          transition: all 0.2s ease;
-        }
+        .login-btn { transition: all 0.2s ease; }
         .login-btn:hover {
           background: #164a2e !important;
           transform: translateY(-1px);
@@ -64,7 +68,6 @@ export default function LoginPage() {
           position: absolute;
           border-radius: 50%;
           background: rgba(255, 255, 255, 0.10);
-          backdrop-filter: blur(2px);
           animation: float 6s ease-in-out infinite;
         }
         .bubble-1 { width: 170px; height: 170px; top: 8%; left: 6%; }
@@ -78,7 +81,6 @@ export default function LoginPage() {
           background: rgba(255, 255, 255, 0.13);
           border: 1px solid rgba(255, 255, 255, 0.28);
           box-shadow: 0 10px 34px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255,255,255,0.22);
-          backdrop-filter: blur(6px);
         }
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
@@ -106,33 +108,16 @@ export default function LoginPage() {
 
         <div style={{ position: 'relative', zIndex: 1, maxWidth: 480 }}>
           <div className="brand-badge">
-            <h1 style={{
-              fontSize: 40,
-              margin: 0,
-              letterSpacing: 2.5,
-              color: '#ffffff',
-              fontWeight: 800
-            }}>
+            <h1 style={{ fontSize: 40, margin: 0, letterSpacing: 2.5, color: '#ffffff', fontWeight: 800 }}>
               ENV-AI-RON
             </h1>
           </div>
 
-          <p style={{
-            fontSize: 18,
-            lineHeight: 1.6,
-            marginTop: 28,
-            marginBottom: 0,
-            color: '#e8f5ee'
-          }}>
+          <p style={{ fontSize: 18, lineHeight: 1.6, marginTop: 28, marginBottom: 0, color: '#e8f5ee' }}>
             Nature-Centred Artificial Intelligence for greener, healthier, and more resilient cities.
           </p>
 
-          <div style={{
-            marginTop: 36,
-            fontSize: 13,
-            letterSpacing: 0.6,
-            color: '#b9dfc9'
-          }}>
+          <div style={{ marginTop: 36, fontSize: 13, letterSpacing: 0.6, color: '#b9dfc9' }}>
             Aspire Institute • NatureCentered.AI • ATREE USA
           </div>
         </div>
@@ -173,16 +158,7 @@ export default function LoginPage() {
                 onChange={(e) => setName(e.target.value)}
                 required
                 placeholder="Your full name"
-                style={{
-                  width: '100%',
-                  padding: '11px 14px',
-                  borderRadius: 10,
-                  border: '1px solid #cbd8d0',
-                  marginBottom: 16,
-                  fontSize: 15,
-                  boxSizing: 'border-box',
-                  outline: 'none'
-                }}
+                style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid #cbd8d0', marginBottom: 16, fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
               />
             </>
           )}
@@ -197,16 +173,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             required
             placeholder="you@example.com"
-            style={{
-              width: '100%',
-              padding: '11px 14px',
-              borderRadius: 10,
-              border: '1px solid #cbd8d0',
-              marginBottom: 16,
-              fontSize: 15,
-              boxSizing: 'border-box',
-              outline: 'none'
-            }}
+            style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid #cbd8d0', marginBottom: 16, fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
           />
 
           <label style={{ display: 'block', fontSize: 14, color: '#333', marginBottom: 6 }}>Password</label>
@@ -218,62 +185,34 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
             placeholder="Enter password"
-            style={{
-              width: '100%',
-              padding: '11px 14px',
-              borderRadius: 10,
-              border: '1px solid #cbd8d0',
-              marginBottom: 20,
-              fontSize: 15,
-              boxSizing: 'border-box',
-              outline: 'none'
-            }}
+            style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid #cbd8d0', marginBottom: 20, fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
           />
 
           {error && (
-            <p style={{ color: '#b00020', fontSize: 14, marginTop: 0, marginBottom: 16 }}>
-              {error}
-            </p>
+            <p style={{ color: '#b00020', fontSize: 14, marginTop: 0, marginBottom: 16 }}>{error}</p>
           )}
 
           <button
             type="submit"
+            disabled={loading}
             className="login-btn"
-            style={{
-              width: '100%',
-              padding: '13px',
-              borderRadius: 10,
-              border: 'none',
-              background: '#1b5e3a',
-              color: 'white',
-              fontSize: 16,
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
+            style={{ width: '100%', padding: '13px', borderRadius: 10, border: 'none', background: '#1b5e3a', color: 'white', fontSize: 16, fontWeight: 600, cursor: 'pointer' }}
           >
-            {mode === 'login' ? 'Sign In' : 'Create Account'}
+            {loading ? 'Please wait...' : (mode === 'login' ? 'Sign In' : 'Create Account')}
           </button>
 
           <div style={{ marginTop: 20, textAlign: 'center', fontSize: 14, color: '#555' }}>
             {mode === 'login' ? (
               <>
                 New to ENV-AI-RON?{' '}
-                <button
-                  type="button"
-                  onClick={() => { setMode('register'); setError('') }}
-                  style={{ background: 'none', border: 'none', color: '#1b5e3a', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                >
+                <button type="button" onClick={() => { setMode('register'); setError('') }} style={{ background: 'none', border: 'none', color: '#1b5e3a', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
                   Create an account
                 </button>
               </>
             ) : (
               <>
                 Already have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => { setMode('login'); setError('') }}
-                  style={{ background: 'none', border: 'none', color: '#1b5e3a', fontWeight: 700, cursor: 'pointer', padding: 0 }}
-                >
+                <button type="button" onClick={() => { setMode('login'); setError('') }} style={{ background: 'none', border: 'none', color: '#1b5e3a', fontWeight: 700, cursor: 'pointer', padding: 0 }}>
                   Sign In
                 </button>
               </>
