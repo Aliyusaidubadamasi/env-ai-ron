@@ -5,7 +5,7 @@ import { supabase } from '../supabase'
 export default function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [session, setSession] = useState(null)
-  const [profileName, setProfileName] = useState('')
+  const [profile, setProfile] = useState({ name: '', avatar_url: '' })
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -14,13 +14,13 @@ export default function DashboardLayout() {
     supabase.auth.getSession().then(({ data }) => {
       if (active) {
         setSession(data.session)
-        loadProfileName(data.session)
+        loadProfile(data.session)
       }
     })
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s)
-      loadProfileName(s)
+      loadProfile(s)
     })
 
     return () => {
@@ -29,14 +29,17 @@ export default function DashboardLayout() {
     }
   }, [])
 
-  async function loadProfileName(sessionData) {
+  async function loadProfile(sessionData) {
     const user = sessionData?.user
     if (!user) {
-      setProfileName('')
+      setProfile({ name: '', avatar_url: '' })
       return
     }
     const { data } = await supabase.from('profiles').select('name, avatar_url').eq('id', user.id).single()
-    setProfileName(data?.name || user.email)
+    setProfile({
+      name: data?.name || user.email,
+      avatar_url: data?.avatar_url || ''
+    })
   }
 
   async function handleLogout() {
@@ -119,10 +122,14 @@ export default function DashboardLayout() {
             {session?.user && (
               <Link to="/dashboard/profile" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#1b5e3a', fontWeight: 600, fontSize: 13, padding: '4px 8px', borderRadius: 999 }}>
                 <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#1b5e3a', color: 'white', fontSize: 12, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                  {(profileName || session.user.email || 'U').charAt(0).toUpperCase()}
+                  {profile.avatar_url ? (
+                    <img src={profile.avatar_url} alt="avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    (profile.name || session.user.email || 'U').charAt(0).toUpperCase()
+                  )}
                 </span>
                 <span style={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {profileName || session.user.email}
+                  {profile.name || session.user.email}
                 </span>
               </Link>
             )}
@@ -149,7 +156,7 @@ export default function DashboardLayout() {
             </NavLink>
             {session?.user && (
               <div style={{ padding: '12px 18px', fontSize: 13, color: '#55665d' }}>
-                Signed in as {profileName || session.user.email}
+                Signed in as {profile.name || session.user.email}
               </div>
             )}
             <button onClick={() => { setMenuOpen(false); handleLogout() }} style={{ width: '100%', textAlign: 'left', padding: '12px 18px', background: 'none', border: 'none', color: '#1b5e3a', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
